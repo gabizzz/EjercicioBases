@@ -1,0 +1,10 @@
+//archivo para configurar la base de datos
+
+const path = require('path')//para bases de datos
+
+module.exports = {
+    "config": path.resolve("./src/database/config","config.js"), //configurar la ruta del archivo de conf de la base de datos
+    "models-path": path.resolve("./src/database/models"),
+    "seeders-path": path.resolve("./src/database/seeders"),
+    "migrations-path": path.resolve("./src/database/migrations")
+}
