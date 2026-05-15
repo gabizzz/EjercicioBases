@@ -7,16 +7,7 @@ module.exports = (sequelize, DataTypes) =>{
             autoIncrement: true,
             primaryKey:true,
             allowNull: false
-        },
-        pacienteId: { // ✅ AGREGAR
-            type: DataTypes.BIGINT,
-            allowNull: false
-        },
-
-        medicoId: { // ✅ AGREGAR
-            type: DataTypes.BIGINT,
-            allowNull: false
-        },
+        },       
         createdAt:{
             type: DataTypes.DATE,
             field:'created_at',
@@ -38,14 +29,9 @@ module.exports = (sequelize, DataTypes) =>{
         freezeTableName:true,
     })
 Paciente_Medico.associate = models =>{
-        Paciente_Medico.belongsTo(models.medico, {
-            foreignKey: 'medicoId'
-        });
-
-        Paciente_Medico.belongsTo(models.paciente, {
-            foreignKey: 'pacienteId'
-        });
-    }
+    Paciente_Medico.belongsTo(models.medico)
+    Paciente_Medico.belongsTo(models.paciente) 
+}
     
     return Paciente_Medico
 }

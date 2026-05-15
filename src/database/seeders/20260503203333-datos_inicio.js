@@ -2,6 +2,7 @@
 
 const nodemon = require('nodemon');
 const models = require('../models/index')
+const bcrypt = require('bcryptjs')
 
 module.exports = {
   up:function (queryInterface, Sequelize) {
@@ -18,7 +19,7 @@ module.exports = {
           especialidad:"Jefe de Sala"
         }
       }),
-      models.paciente.findOrCreate({
+      models.medico.findOrCreate({
         where: {
           id: "2"
         },
@@ -55,11 +56,12 @@ module.exports = {
           id: "3"
         },
         defaults:{
-          nombre: "Node",
-          apellido: "JS",
-          email:"prueba@prueba.com.ar",
-          edad:"26",
-          obra_social:"Swiss Medical"
+          nombre: "Pablo Gabriel",
+          apellido: "Costela",
+          email:"pgcostela@gmail.com",
+          edad:"50",
+          obra_social:"IOMA",
+          password: bcrypt.hashSync('password',10)
         }
       }),
 
@@ -72,7 +74,8 @@ module.exports = {
           apellido: "Perez",
           email:"rperez@gmail.com.ar",
           edad:"45",
-          obra_social:"OSDE"
+          obra_social:"OSDE",
+          password: bcrypt.hashSync('password',10)
         }
       })
     ])  

@@ -5,5 +5,7 @@ module.exports = {
     PORT : process.env.PORT || 5000,
     DB_NAME : process.env.DB_NAME,
     DB_USERNAME : process.env.DB_USERNAME,
-    DB_PASSWORD : process.env.DB_PASSWORD
+    DB_PASSWORD : process.env.DB_PASSWORD,
+    MAX_FILE_SIZE : 20 * 1024 * 1024,
+    JWT_SECRET: process.env.JWT_SECRET
 }

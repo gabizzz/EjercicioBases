@@ -22,6 +22,10 @@ module.exports = (sequelize, DataTypes) =>{
         edad: {
             type : DataTypes.INTEGER
         },
+        password:{
+            type: DataTypes.STRING,
+            allowNull : false
+        },
         obra_social: {
             type : DataTypes.STRING
         },
@@ -45,10 +49,10 @@ module.exports = (sequelize, DataTypes) =>{
         paranoid:true,
         freezeTableName:true,
     })
+
 Paciente.associate = models => {
-    Paciente.hasMany(models.paciente_medico, {
-        foreignKey: 'pacienteId'
-    });
+    Paciente.hasMany(models.paciente_medico)
+    Paciente.hasMany(models.archivo_paciente)
 }
 
 return Paciente

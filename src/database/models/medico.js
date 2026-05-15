@@ -46,9 +46,7 @@ module.exports = (sequelize, DataTypes) =>{
         freezeTableName:true,
     })
 Medico.associate = models => {
-    Medico.hasMany(models.paciente_medico, {
-        foreignKey: 'medicoId'
-    });
+    Medico.hasMany(models.paciente_medico)
 }
 return Medico
 

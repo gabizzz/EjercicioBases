@@ -1,8 +1,77 @@
 
+const { where } = require('sequelize')
 const models = require('../database/models')
+const errors = require('../const/errors')
 
 
 module.exports = {
+
+        descargarArchivo: async(req,res,next)=>{
+
+        try{
+       
+             const paciente = await models.paciente.findOne({
+                where:{
+                    id: req.body.pacienteId
+                }
+             })
+             if (!paciente) return next(errors.PacienteInexistente)
+
+                const ar = await models.archivo_paciente.findOne({
+                    where:{
+                        pacienteId:req.body.pacienteId,
+                        nombre: req.body.nombre
+                    }
+                })
+
+                if(!ar)return next(errors.ArchivoInexistente) 
+
+                res.download('uploads/archivos-pacientes/'+ar.file, ar.original_name)
+            }
+            catch(err){
+                return next(err)
+            }
+    },
+
+    subirArchivo: async(req,res,next)=>{
+
+        try{       
+             const paciente = await models.paciente.findOne({
+                where:{
+                    id: req.body.pacienteId
+                }
+             })
+             if (!paciente) return next(errors.PacienteInexistente)
+
+                const ar = await models.archivo_paciente.findOne({
+                    where:{
+                        pacienteId:req.body.pacienteId,
+                        nombre: req.body.nombre
+                    }
+                })
+
+                if(!ar) {
+                    const archivo = await models.archivo_paciente.create({
+                        nombre:req.body.nombre, //nombre que ident al archivo por si un paciente tiene varios
+                        file:req.file ? req.file.filename : null, //en este campo se guarda el nombre del archivo
+                        original_name: req.file ? req.file.originalname : null, //en el campo original_name se guarda el nomb original
+                        pacienteId: req.body.pacienteId
+                    }) 
+                }
+
+                res.json({
+                    success:true,
+                    data:{
+                        message: "El archivo se cargo correctamente"
+                    }
+                })
+            }
+            catch(err){
+                return next(err)
+            }
+    },
+
+
     listar: async (req, res) => {
         try {
             const pacientes = await models.paciente.findAll()
@@ -25,8 +94,8 @@ module.exports = {
         try {
             const paciente = await models.paciente.create(req.body)
             const relacion = await models.paciente_medico.create({
-                pacienteId:paciente.id,
-                medicoId:req.body.medicoId
+                pacienteId: paciente.id,
+                medicoId: req.body.medicoId
             })
 
             res.json({
@@ -40,24 +109,21 @@ module.exports = {
         }
     },
 
-   listarinfo: async (req, res) => {
+   listarinfo: async (req, res, next) => {
         try {
-            const { idpaciente } = req.params
-
-            const paciente = await models.paciente.findByPk(idpaciente, {
-            include: [{
-                model: models.paciente_medico,
-                include: [{
-                    model: models.medico
+            const paciente = await models.paciente.findOne({
+                where:{
+                    id: req.params.idPaciente
+                },
+                include:[{
+                    model: models.paciente_medico,
+                    include:[{
+                        model:models.medico
+                    }]
                 }]
-            }]
-        })
+            })        
 
-          const pacientes = await models.paciente.findAll({
-                        where: {
-                            apellido: req.query.apellido
-                        }
-                    });
+            if (!paciente) return next(errors.PacienteInexistente)
 
             res.json({ 
                 success: true,
@@ -65,9 +131,8 @@ module.exports = {
                 data: paciente
             })
 
-        } catch (error) {
-            console.error(error)
-            res.status(500).json({ error: "Error interno" })
+        } catch (err) {
+            return next(err)
         }
     }
 }

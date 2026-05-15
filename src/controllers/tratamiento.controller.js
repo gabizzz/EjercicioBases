@@ -1,3 +1,5 @@
+const models = require('../database/models')
+
 module.exports = {
     listar: async (req, res) => {
         try {
@@ -9,18 +11,25 @@ module.exports = {
         }
     },
 
-    crear: async (req, res) => {
-        try {
-            const data = req.body
-
-            res.json({
-                message: "tratamiento creado",
-                data
-            })
-        } catch (error) {
-            res.status(500).json({ error: "Error interno" })
-        }
-    },
+     crear: async (req, res, next) => {
+            try {
+                const tratamiento = await models.tratamiento.create(req.body)
+                const relacion = await models.paciente_tratamiento_medico.create({
+                    tratamientoId:tratamiento.id,
+                    pacienteId:req.body.pacienteId
+                })
+    
+                res.json({
+                    success: true,
+                    message: "Tratamiento creado",
+                    data: tratamiento
+                })
+    
+            } catch (error) {
+                return next(error)
+            }
+        },
+   
 
     listarinfo: async (req, res) => {
         try {

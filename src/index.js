@@ -3,7 +3,8 @@ const express = require('express')
 const globalConstants = require('./const/globalConstants')
 
 const routerConfig = require('./routes/index.routes')
-
+const errorHandler = require('./middlewares/error')
+let createError = require('http-errors') 
 
 const configuracioApi=(app)=>{
     app.use(express.json())
@@ -14,6 +15,13 @@ const configuracioApi=(app)=>{
 
 const configuracionRouter=(app)=>{
     app.use('/api/', routerConfig.rutas_init())
+    app.use('/', routerConfig.rutas_auth()) //siempre que le peguemos a barra va ha ir a nuestras rutas externas sea login o registrarse
+
+app.use(function(req,res,next){
+    next(createError(404)) 
+})
+
+    app.use(errorHandler)
 }
 
 const init = () =>{
